@@ -1,0 +1,16 @@
+# -*- coding: utf-8 -*-
+import torch
+import torch.nn as nn
+from .common import FusionHead,PositionalEncodingLearned
+
+class CNNTransformerEFRegressor(nn.Module):
+    def __init__(self,p):
+        super().__init__(); d=p["dropout"]; c=p["cnn_channels"]; dm=p["d_model"]; k=p["kernel_size"]
+        self.conv=nn.Sequential(nn.Conv1d(44,c,k,padding=k//2),nn.BatchNorm1d(c),nn.GELU(),nn.Dropout(d),nn.Conv1d(c,dm,k,padding=k//2),nn.GELU())
+        self.pos=PositionalEncodingLearned(20,dm)
+        layer=nn.TransformerEncoderLayer(dm,p["nhead"],p["dim_ff"],d,batch_first=True,norm_first=True,activation="gelu")
+        self.enc=nn.TransformerEncoder(layer,p["num_layers"]); self.head=FusionHead(dm,dm,d)
+    def forward(self,xt,xs):
+        xs_rep=xs.unsqueeze(1).expand(-1,xt.size(1),-1); x=torch.cat([xt,xs_rep],2)
+        z=self.conv(x.transpose(1,2)).transpose(1,2); z=self.enc(self.pos(z)).mean(1); return self.head(z)
+

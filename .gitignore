@@ -1,0 +1,22 @@
+# Local input data and generated artifacts
+03_processed/
+04_splits/
+05_model_results/
+02_intermediate/
+01_raw_selected/
+*.npy
+*.npz
+*.parquet
+*.feather
+*.pt
+*.pth
+*.pkl
+*.joblib
+*.db
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.idea/
+
